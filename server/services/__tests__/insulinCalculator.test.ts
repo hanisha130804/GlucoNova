@@ -350,7 +350,7 @@ describe('Edge Cases & Validation', () => {
       diabetes_type: 'Type 1'
     });
 
-    expect(result.carb_units).toBe(200 / 15);
+    expect(result.carb_units).toBeCloseTo(200 / 15, 1); // carb_units is rounded to 1 decimal
     expect(result.rounded_units).toBeGreaterThan(0);
   });
 });
