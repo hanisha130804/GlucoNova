@@ -3,6 +3,7 @@ import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { setupWebSocket } from "./websocket";
+import { testDbConnection } from "./db";
 import cors from "cors";
 
 const app = express();
@@ -86,6 +87,14 @@ app.use((req, res, next) => {
 });
 
 (async () => {
+  // Test database connectivity before starting routes
+  const dbOk = await testDbConnection();
+  if (dbOk) {
+    log('Database connection verified');
+  } else {
+    log('WARNING: Database unavailable — using in-memory storage (data will not persist)');
+  }
+
   const server = await registerRoutes(app);
   
   // Setup WebSocket

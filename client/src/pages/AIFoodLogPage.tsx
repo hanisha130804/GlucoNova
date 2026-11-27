@@ -192,7 +192,6 @@ const FOOD_ALIASES: Record<string, string[]> = {
   'dosa': ['डोसा', 'दोसा'],
   'idli': ['इडली', 'इडलि'],
   'upma': ['उपमा'],
-  'poha': ['पोहा', 'पोहे'],
   'paratha': ['पराठा', 'पराँठा'],
   'aloo paratha': ['आलू पराठा', 'आलू का पराठा'],
   'naan': ['नान', 'नाँ'],
@@ -207,7 +206,6 @@ const FOOD_ALIASES: Record<string, string[]> = {
   'pakora': ['पकोड़ा', 'पकोड़े'],
   'jalebi': ['जलेबी'],
   'gulab jamun': ['गुलाब जामुन'],
-  'khichdi': ['खिचड़ी'],
   'puri': ['पूरी', 'पुरी'],
   'bhatura': ['भठूरा', 'भटूरा'],
   

@@ -1,7 +1,7 @@
 # Multi-stage build for GlucoNova production deployment
 
 # Stage 1: Build stage
-FROM node:18-alpine AS builder
+FROM node:22-alpine AS builder
 
 WORKDIR /app
 
@@ -24,19 +24,20 @@ RUN npm ci --prefer-offline --no-audit
 RUN npm run build
 
 # Stage 2: Runtime stage
-FROM node:18-alpine
+FROM node:22-alpine
 
 WORKDIR /app
 
 # Install only production dependencies
 COPY package*.json ./
-RUN npm ci --only=production --prefer-offline --no-audit
+RUN npm ci --omit=dev --prefer-offline --no-audit
 
 # Copy built application and migration files
 COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/shared ./shared
 COPY --from=builder /app/drizzle.config.ts ./drizzle.config.ts
 COPY --from=builder /app/server/migrate.js ./server/migrate.js
+COPY --from=builder /app/server/data ./server/data
 COPY migrations ./migrations
 
 # Create non-root user for security
@@ -49,8 +50,7 @@ EXPOSE 8080
 
 # Health check
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-    CMD node -e "require('http').get('http://localhost:8080/health', (r) => {if (r.statusCode !== 200) throw new Error(r.statusCode)})"
+    CMD node -e "require('http').get('http://127.0.0.1:' + (process.env.PORT || 8080) + '/health', (r) => {if (r.statusCode !== 200) process.exit(1)}).on('error', () => process.exit(1))"
 
-# Start application
-ENV NODE_ENV=production
-CMD ["node", "dist/index.js"]
+# Run migrations, then start the application
+CMD ["sh", "-c", "node server/migrate.js && node dist/index.js"]

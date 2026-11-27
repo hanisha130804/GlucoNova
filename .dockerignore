@@ -6,8 +6,10 @@ dist
 README.md
 DEPLOYMENT.md
 .env
-.env.local
-.env.*.local
+.env.*
+.qoder
+.railway-tmp
+.vercel-tmp
 .DS_Store
 uploads
 test_analysis.js

@@ -23,7 +23,7 @@ import {  type User,
   medications,
   aiFoodLogs,
 } from "@shared/schema";
-import { db } from "./db";
+import { db, dbAvailable } from "./db";
 import { eq, desc } from "drizzle-orm";
 import mongoose from "mongoose";
 import { MessageModel } from "./models/Message";
@@ -1033,5 +1033,249 @@ export class DrizzleStorage implements IStorage {
   }
 }
 
-// Export the storage instance
-export const storage = new DrizzleStorage();
+// ==================== IN-MEMORY STORAGE FALLBACK ====================
+// Used when PostgreSQL is not available (e.g., local dev without DB)
+
+class InMemoryStorage implements IStorage {
+  private users: any[] = [];
+  private healthDataRecords: any[] = [];
+  private mealRecords: any[] = [];
+  private predictionRecords: any[] = [];
+  private userProfileRecords: any[] = [];
+  private medicationRecords: any[] = [];
+  private aiFoodLogRecords: any[] = [];
+  private medicalReportRecords: any[] = [];
+  private nextId = 1;
+
+  private genId(): number { return this.nextId++; }
+  private now(): Date { return new Date(); }
+
+  // USER OPERATIONS
+  async getUser(id: string): Promise<User | null> {
+    return this.users.find(u => u._id === id || u._seqId === parseInt(id)) || null;
+  }
+
+  async getUserByEmail(email: string): Promise<User | null> {
+    return this.users.find(u => u.email.toLowerCase() === email.toLowerCase()) || null;
+  }
+
+  async createUser(insertUser: InsertUser): Promise<User> {
+    const seqId = this.genId();
+    const now = this.now();
+    const user: User & { _seqId: number } = {
+      _id: seqId.toString(),
+      _seqId: seqId,
+      name: insertUser.name,
+      email: insertUser.email,
+      password: insertUser.password,
+      role: insertUser.role,
+      isApproved: insertUser.isApproved ?? true,
+      createdAt: now,
+      updatedAt: now,
+    };
+    this.users.push(user);
+    return user;
+  }
+
+  async updateUserApproval(id: string, isApproved: boolean): Promise<User | null> {
+    const user = this.users.find(u => u._id === id || u._seqId === parseInt(id));
+    if (!user) return null;
+    user.isApproved = isApproved;
+    user.updatedAt = this.now();
+    return user;
+  }
+
+  async getAllUsers(): Promise<User[]> {
+    return this.users;
+  }
+
+  // HEALTH DATA
+  async createHealthData(userId: string, data: InsertHealthData): Promise<HealthData> {
+    if (userId.startsWith('skip-auth')) throw new Error('Cannot save health data without authentication.');
+    const record = {
+      _id: this.genId().toString(),
+      userId,
+      glucose: data.glucose,
+      insulin: (typeof data.insulin === 'object' ? data.insulin : null) as any,
+      carbs: (typeof data.carbs === 'object' ? data.carbs : null) as any,
+      activityLevel: data.activityLevel || undefined,
+      notes: data.notes || undefined,
+      timestamp: this.now().toISOString(),
+    };
+    this.healthDataRecords.push(record);
+    return record as unknown as HealthData;
+  }
+
+  async getHealthDataByUser(userId: string, limit: number = 50): Promise<HealthData[]> {
+    if (userId.startsWith('skip-auth')) return [];
+    return this.healthDataRecords.filter(r => r.userId === userId).slice(-limit).reverse();
+  }
+
+  async getLatestHealthData(userId: string): Promise<HealthData | null> {
+    if (userId.startsWith('skip-auth')) return null;
+    const records = this.healthDataRecords.filter(r => r.userId === userId);
+    return records.length > 0 ? records[records.length - 1] : null;
+  }
+
+  // MEALS
+  async createMeal(userId: string, meal: InsertMeal): Promise<Meal> {
+    if (userId.startsWith('skip-auth')) throw new Error('Cannot save meal data without authentication.');
+    const record = {
+      _id: this.genId().toString(), userId, name: meal.name,
+      carbs: meal.carbs, protein: meal.protein ?? undefined,
+      fat: meal.fat ?? undefined, calories: meal.calories ?? undefined,
+      voiceRecorded: meal.voiceRecorded, timestamp: this.now().toISOString(),
+    };
+    this.mealRecords.push(record);
+    return record as unknown as Meal;
+  }
+
+  async getMealsByUser(userId: string, limit: number = 50): Promise<Meal[]> {
+    if (userId.startsWith('skip-auth')) return [];
+    return this.mealRecords.filter(r => r.userId === userId).slice(-limit).reverse();
+  }
+
+  // MEDICAL REPORTS
+  async getMedicalReportsByPatient(patientId: string): Promise<MedicalReport[]> {
+    return this.medicalReportRecords.filter(r => r.patientId === patientId);
+  }
+  async getMedicalReportById(reportId: string): Promise<MedicalReport | null> {
+    return this.medicalReportRecords.find(r => r._id === reportId) || null;
+  }
+  async createMedicalReport(patientId: string, uploaderId: string, report: { fileName: string; fileUrl: string; fileType: string; fileSize: number; description?: string }): Promise<MedicalReport> {
+    const record = {
+      _id: this.genId().toString(), patientId, fileName: report.fileName,
+      fileUrl: report.fileUrl, fileType: report.fileType, fileSize: report.fileSize,
+      uploadedBy: uploaderId, description: report.description || undefined, uploadedAt: this.now().toISOString(),
+    };
+    this.medicalReportRecords.push(record);
+    return record as unknown as MedicalReport;
+  }
+
+  // PREDICTIONS
+  async createPrediction(userId: string, prediction: InsertPrediction): Promise<Prediction> {
+    const record = {
+      _id: this.genId().toString(), userId,
+      predictedInsulin: prediction.predictedInsulin, confidence: prediction.confidence,
+      factors: prediction.factors, timestamp: this.now().toISOString(),
+    };
+    this.predictionRecords.push(record);
+    return record as unknown as Prediction;
+  }
+  async getPredictionsByUser(userId: string, limit: number = 50): Promise<Prediction[]> {
+    return this.predictionRecords.filter(r => r.userId === userId).slice(-limit).reverse();
+  }
+  async getLatestPrediction(userId: string): Promise<Prediction | null> {
+    const records = this.predictionRecords.filter(r => r.userId === userId);
+    return records.length > 0 ? records[records.length - 1] : null;
+  }
+
+  // USER PROFILES
+  async createUserProfile(userId: string, profile: InsertUserProfile): Promise<UserProfile> {
+    const record = {
+      _id: this.genId().toString(), userId,
+      dateOfBirth: profile.dateOfBirth, weight: profile.weight, height: profile.height,
+      lastA1c: profile.lastA1c, medications: profile.medications ? profile.medications.join('; ') : undefined,
+      typicalInsulin: profile.typicalInsulin, targetRange: profile.targetRange,
+      diabetesType: profile.diabetesType, icr: profile.icr, isf: profile.isf,
+      createdAt: this.now().toISOString(), updatedAt: this.now().toISOString(),
+    };
+    this.userProfileRecords.push(record);
+    return record as unknown as UserProfile;
+  }
+  async getUserProfile(userId: string): Promise<UserProfile | null> {
+    return this.userProfileRecords.find(r => r.userId === userId) || null;
+  }
+  async updateUserProfile(userId: string, profile: Partial<InsertUserProfile>): Promise<UserProfile | null> {
+    const record = this.userProfileRecords.find(r => r.userId === userId);
+    if (!record) return null;
+    Object.assign(record, profile, { updatedAt: this.now().toISOString() });
+    return record;
+  }
+
+  // MEDICATIONS
+  async createMedication(userId: string, medication: InsertMedication): Promise<Medication> {
+    const record = {
+      _id: this.genId().toString(), userId, name: medication.name,
+      dosage: medication.dosage, frequency: medication.frequency,
+      timing: medication.timing || undefined, category: medication.category || undefined,
+      createdAt: this.now().toISOString(),
+    };
+    this.medicationRecords.push(record);
+    return record as unknown as Medication;
+  }
+  async getMedicationsByUser(userId: string): Promise<Medication[]> {
+    return this.medicationRecords.filter(r => r.userId === userId);
+  }
+  async deleteMedication(userId: string, medicationId: string): Promise<boolean> {
+    const idx = this.medicationRecords.findIndex(r => r._id === medicationId && r.userId === userId);
+    if (idx === -1) return false;
+    this.medicationRecords.splice(idx, 1);
+    return true;
+  }
+
+  // AI FOOD LOGS
+  async createAIFoodLog(userId: string, foodLog: InsertAIFoodLog): Promise<AIFoodLog> {
+    const record = {
+      _id: this.genId().toString(), userId,
+      description: foodLog.description, mealName: foodLog.mealName,
+      items: foodLog.items, totals: foodLog.totals,
+      suggestions: foodLog.suggestions, healthBenefits: foodLog.healthBenefits,
+      alternatives: foodLog.alternatives, timestamp: this.now().toISOString(),
+    };
+    this.aiFoodLogRecords.push(record);
+    return record as unknown as AIFoodLog;
+  }
+  async getAIFoodLogs(userId: string, limit: number = 20): Promise<AIFoodLog[]> {
+    return this.aiFoodLogRecords.filter(r => r.userId === userId).slice(-limit).reverse();
+  }
+
+  // CONVERSATIONS (stub)
+  async getConversations(_userId: string): Promise<any[]> { return []; }
+  async getConversation(_conversationId: string): Promise<any | null> { return null; }
+  async createConversation(patientId: string, doctorId: string): Promise<any> {
+    return { _id: this.genId().toString(), participants: [{ userId: patientId }, { userId: doctorId }], lastMessage: null, lastUpdatedAt: this.now() };
+  }
+
+  // MESSAGES (stub)
+  async getMessages(_conversationId: string, _limit?: number, _before?: string): Promise<any[]> { return []; }
+  async createMessage(conversationId: string, fromUserId: string, _toUserId: string, text: string, type?: string, _attachments?: any[]): Promise<any> {
+    return { _id: this.genId().toString(), conversationId, fromUserId, text, type: type || 'text', read: false, createdAt: this.now() };
+  }
+  async markMessageAsRead(_messageId: string): Promise<any | null> { return null; }
+
+  // REPORTS (stub)
+  async createReport(patientId: string, fileUrl: string, fileName: string, _doctorId?: string): Promise<any> {
+    return { _id: this.genId().toString(), patientId, fileUrl, fileName, createdAt: this.now() };
+  }
+  async getReportsByPatient(_patientId: string): Promise<any[]> { return []; }
+  async getReportsByDoctor(_doctorId: string): Promise<any[]> { return []; }
+  async getReportById(_reportId: string): Promise<any | null> { return null; }
+  async updateReportReviewStatus(_reportId: string, _reviewStatus: string, _reviewedBy: string): Promise<any | null> { return null; }
+  async updateReportAiSummary(_reportId: string, _aiSummary: string, _extractedData?: any): Promise<any | null> { return null; }
+}
+
+// Export the storage instance — lazy-initialized based on DB availability
+let _storage: IStorage | null = null;
+
+function getStorage(): IStorage {
+  if (!_storage) {
+    if (dbAvailable) {
+      _storage = new DrizzleStorage();
+    } else {
+      console.warn('\u26a0\ufe0f  Using in-memory storage \u2014 data will not persist across restarts.');
+      console.warn('\u26a0\ufe0f  To enable PostgreSQL, ensure DATABASE_URL is set and the database is running.');
+      _storage = new InMemoryStorage();
+    }
+  }
+  return _storage;
+}
+
+// Use a Proxy to lazily resolve the storage on first access
+export const storage: IStorage = new Proxy({} as IStorage, {
+  get(_target, prop, receiver) {
+    const real = getStorage();
+    const value = Reflect.get(real, prop, receiver);
+    return typeof value === 'function' ? value.bind(real) : value;
+  },
+});
