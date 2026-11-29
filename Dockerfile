@@ -26,6 +26,8 @@ RUN npm run build
 # Stage 2: Runtime stage
 FROM node:22-alpine
 
+ENV NODE_ENV=production
+
 WORKDIR /app
 
 # Install only production dependencies
