@@ -3,7 +3,7 @@ import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { setupWebSocket } from "./websocket";
-import { testDbConnection } from "./db";
+import { testDbConnection, isDatabaseAvailable } from "./db";
 import cors from "cors";
 
 const app = express();
@@ -53,7 +53,11 @@ app.use(express.urlencoded({ extended: false }));
 
 // Add health check endpoint for Railway
 app.get('/health', (req, res) => {
-  res.status(200).json({ status: 'ok', timestamp: new Date().toISOString() });
+  res.status(200).json({
+    status: 'ok',
+    database: isDatabaseAvailable() ? 'connected' : 'unavailable',
+    timestamp: new Date().toISOString(),
+  });
 });
 
 app.use((req, res, next) => {

@@ -1,6 +1,10 @@
 # GlucoNova - Diabetes Management Platform
 
-![GlucoNova Banner](https://raw.githubusercontent.com/user-attachments/assets/983f8c09-3b3d-4c0d-9b1a-2f8b3c8d8e8f)
+![GlucoNova Banner](assets/gluconova-banner.svg)
+
+## Live Demo
+
+[**Open the GlucoNova app**](https://gluconova-acf2.onrender.com)
 
 An AI-powered diabetes management platform that helps patients track glucose levels, insulin doses, and meals while enabling doctors to monitor patients remotely.
 

@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="460" viewBox="0 0 1440 460" role="img" aria-labelledby="title desc">
+  <title id="title">GlucoNova — AI-powered diabetes management</title>
+  <desc id="desc">A dark medical dashboard banner with a glucose trend chart, health monitoring card, and GlucoNova branding.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#071119"/>
+      <stop offset="0.55" stop-color="#0a1c24"/>
+      <stop offset="1" stop-color="#102b2b"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffb15c"/>
+      <stop offset="1" stop-color="#ff713b"/>
+    </linearGradient>
+    <linearGradient id="chartFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff9a52" stop-opacity="0.34"/>
+      <stop offset="1" stop-color="#ff9a52" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#ff8a3d" stop-opacity="0.30"/>
+      <stop offset="1" stop-color="#ff8a3d" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="34" height="34" patternUnits="userSpaceOnUse">
+      <path d="M 34 0 L 0 0 0 34" fill="none" stroke="#d9fff7" stroke-opacity="0.035" stroke-width="1"/>
+    </pattern>
+    <filter id="softGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="22"/>
+    </filter>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%">
+      <feDropShadow dx="0" dy="20" stdDeviation="22" flood-color="#000000" flood-opacity="0.34"/>
+    </filter>
+    <clipPath id="cardClip">
+      <rect x="834" y="82" width="512" height="308" rx="28"/>
+    </clipPath>
+  </defs>
+
+  <rect width="1440" height="460" rx="24" fill="url(#background)"/>
+  <rect width="1440" height="460" rx="24" fill="url(#grid)"/>
+  <circle cx="1220" cy="80" r="260" fill="url(#glow)" filter="url(#softGlow)"/>
+  <circle cx="90" cy="430" r="230" fill="#2dd4bf" fill-opacity="0.06" filter="url(#softGlow)"/>
+  <path d="M0 402 C210 344 318 450 520 396 C714 344 822 410 1012 378 C1200 346 1320 372 1440 334 V460 H0Z" fill="#2dd4bf" fill-opacity="0.035"/>
+
+  <g transform="translate(82 74)">
+    <rect width="64" height="64" rx="18" fill="url(#accent)"/>
+    <rect x="27" y="13" width="10" height="38" rx="5" fill="#111820"/>
+    <rect x="13" y="27" width="38" height="10" rx="5" fill="#111820"/>
+    <circle cx="52" cy="12" r="5" fill="#ffe0b8" fill-opacity="0.85"/>
+  </g>
+
+  <g font-family="Inter, Segoe UI, Arial, sans-serif">
+    <text x="82" y="203" fill="#f5fbff" font-size="70" font-weight="750" letter-spacing="-2.5">GlucoNova</text>
+    <text x="84" y="251" fill="#c5d5df" font-size="24" font-weight="450">AI-powered diabetes management</text>
+    <text x="84" y="289" fill="#8fa6b5" font-size="18">Track glucose. Understand trends. Make informed decisions.</text>
+
+    <g transform="translate(82 335)">
+      <rect width="178" height="44" rx="22" fill="#ff8a3d" fill-opacity="0.12" stroke="#ff9a52" stroke-opacity="0.28"/>
+      <circle cx="23" cy="22" r="5" fill="#ff9a52"/>
+      <text x="39" y="28" fill="#ffd2a8" font-size="14" font-weight="600">Patient monitoring</text>
+    </g>
+    <g transform="translate(274 335)">
+      <rect width="160" height="44" rx="22" fill="#2dd4bf" fill-opacity="0.10" stroke="#2dd4bf" stroke-opacity="0.24"/>
+      <circle cx="23" cy="22" r="5" fill="#2dd4bf"/>
+      <text x="39" y="28" fill="#b8f5e9" font-size="14" font-weight="600">Health insights</text>
+    </g>
+    <g transform="translate(448 335)">
+      <rect width="166" height="44" rx="22" fill="#ffffff" fill-opacity="0.05" stroke="#ffffff" stroke-opacity="0.10"/>
+      <circle cx="23" cy="22" r="5" fill="#93c5fd"/>
+      <text x="39" y="28" fill="#d6e6f4" font-size="14" font-weight="600">Care team access</text>
+    </g>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="834" y="82" width="512" height="308" rx="28" fill="#101f29" stroke="#d7fff6" stroke-opacity="0.12"/>
+    <g clip-path="url(#cardClip)">
+      <circle cx="1272" cy="38" r="116" fill="#2dd4bf" fill-opacity="0.07"/>
+      <path d="M834 128 H1346" stroke="#ffffff" stroke-opacity="0.07"/>
+      <path d="M834 220 H1346" stroke="#ffffff" stroke-opacity="0.045"/>
+      <path d="M1070 128 V390 M1180 128 V390 M1290 128 V390" stroke="#ffffff" stroke-opacity="0.035"/>
+    </g>
+
+    <g font-family="Inter, Segoe UI, Arial, sans-serif">
+      <text x="866" y="119" fill="#f3f8fc" font-size="18" font-weight="650">Glucose overview</text>
+      <text x="866" y="143" fill="#8299a8" font-size="12">Today · Continuous monitoring</text>
+      <rect x="1226" y="101" width="92" height="28" rx="14" fill="#2dd4bf" fill-opacity="0.10"/>
+      <circle cx="1242" cy="115" r="4" fill="#2dd4bf"/>
+      <text x="1254" y="120" fill="#a8eee2" font-size="11" font-weight="600">In range</text>
+
+      <text x="866" y="198" fill="#ffffff" font-size="42" font-weight="720" letter-spacing="-1.5">112</text>
+      <text x="962" y="197" fill="#8fa6b5" font-size="14">mg/dL</text>
+      <rect x="1114" y="169" width="80" height="25" rx="12.5" fill="#2dd4bf" fill-opacity="0.10"/>
+      <text x="1130" y="186" fill="#92e6d8" font-size="11" font-weight="600">Stable</text>
+
+      <path d="M866 276 C892 276 900 250 926 252 C952 254 958 292 984 283 C1010 274 1018 221 1044 226 C1070 231 1072 266 1098 256 C1124 246 1128 210 1154 218 C1180 226 1180 262 1206 251 C1232 240 1238 207 1264 214 C1290 221 1294 243 1320 231 L1320 315 L866 315 Z" fill="url(#chartFill)"/>
+      <path d="M866 276 C892 276 900 250 926 252 C952 254 958 292 984 283 C1010 274 1018 221 1044 226 C1070 231 1072 266 1098 256 C1124 246 1128 210 1154 218 C1180 226 1180 262 1206 251 C1232 240 1238 207 1264 214 C1290 221 1294 243 1320 231" fill="none" stroke="url(#accent)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="1320" cy="231" r="6" fill="#ff9a52" stroke="#101f29" stroke-width="4"/>
+
+      <text x="866" y="354" fill="#6f8797" font-size="11">70</text>
+      <text x="1228" y="354" fill="#6f8797" font-size="11">180 mg/dL target</text>
+      <text x="866" y="376" fill="#526b7b" font-size="10">08:00</text>
+      <text x="969" y="376" fill="#526b7b" font-size="10">12:00</text>
+      <text x="1082" y="376" fill="#526b7b" font-size="10">16:00</text>
+      <text x="1287" y="376" fill="#526b7b" font-size="10">20:00</text>
+    </g>
+  </g>
+
+  <g transform="translate(1286 310)" filter="url(#shadow)">
+    <rect width="120" height="120" rx="30" fill="#142933" stroke="#ffffff" stroke-opacity="0.12"/>
+    <circle cx="60" cy="60" r="38" fill="#ff8a3d" fill-opacity="0.12"/>
+    <path d="M60 36 V84 M36 60 H84" stroke="#ff9a52" stroke-width="9" stroke-linecap="round"/>
+  </g>
+</svg>

@@ -23,7 +23,7 @@ import {  type User,
   medications,
   aiFoodLogs,
 } from "@shared/schema";
-import { db, dbAvailable } from "./db";
+import { db, isDatabaseAvailable } from "./db";
 import { eq, desc } from "drizzle-orm";
 import mongoose from "mongoose";
 import { MessageModel } from "./models/Message";
@@ -1260,7 +1260,7 @@ let _storage: IStorage | null = null;
 
 function getStorage(): IStorage {
   if (!_storage) {
-    if (dbAvailable) {
+    if (isDatabaseAvailable()) {
       _storage = new DrizzleStorage();
     } else {
       console.warn('\u26a0\ufe0f  Using in-memory storage \u2014 data will not persist across restarts.');

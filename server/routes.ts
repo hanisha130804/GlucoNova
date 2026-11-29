@@ -673,6 +673,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const validatedData = insertUserSchema.parse(req.body);
       
+      if (validatedData.role === 'admin') {
+        return res.status(403).json({ message: 'Admin accounts cannot be created through public registration.' });
+      }
+
       const existingUser = await storage.getUserByEmail(validatedData.email);
       if (existingUser) {
         return res.status(400).json({ message: 'Email already registered' });
@@ -704,7 +708,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (error.name === 'ZodError') {
         res.status(400).json({ message: 'Validation error', errors: error.errors });
       } else {
-        res.status(400).json({ message: error.message || 'Registration failed' });
+        res.status(500).json({ message: 'Registration failed. Please try again later.' });
       }
     }
   });
@@ -737,7 +741,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         },
       });
     } catch (error: any) {
-      res.status(400).json({ message: error.message || 'Login failed' });
+      if (error.name === 'ZodError') {
+        return res.status(400).json({ message: 'Validation error', errors: error.errors });
+      }
+
+      console.error('Login error:', error);
+      res.status(500).json({ message: 'Login failed. Please try again later.' });
     }
   });
 

@@ -3,7 +3,7 @@ import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
 import * as schema from '@shared/schema';
 
-// Use only DATABASE_URL for Railway compatibility
+// Use DATABASE_URL for Railway and Render compatibility
 const databaseUrl = process.env.DATABASE_URL;
 
 let pool: Pool;
@@ -33,15 +33,19 @@ try {
   });
 } catch (error: any) {
   console.warn('\u26a0\ufe0f  Database initialization warning:', error.message);
-  console.warn('\u26a0\ufe0f  Running in limited mode - frontend will work, but API requests will fail.');
+  console.warn('⚠️  Running in limited mode - in-memory storage will be used.');
   // Create a mock database object for development
   pool = null as any;
   db = null;
+  dbAvailable = false;
 }
 
 // Test database connectivity at startup
 async function testDbConnection(): Promise<boolean> {
-  if (!pool) return false;
+  if (!pool || !db) {
+    dbAvailable = false;
+    return false;
+  }
   try {
     const client = await pool.connect();
     client.release();
@@ -52,6 +56,10 @@ async function testDbConnection(): Promise<boolean> {
     dbAvailable = false;
     return false;
   }
+}
+
+export function isDatabaseAvailable(): boolean {
+  return Boolean(pool && db && dbAvailable);
 }
 
 export { pool, db, dbAvailable, testDbConnection };
