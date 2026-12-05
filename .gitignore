@@ -20,6 +20,9 @@ uploads/*
 *.db
 *.sqlite
 
+# Test coverage
+coverage
+
 # Logs
 logs
 *.log
